@@ -1,0 +1,114 @@
+@model List<TontineManager.Models.User>
+@{
+    ViewData["Title"] = "Gestion des Utilisateurs";
+    Layout = "_Layout";
+    string search = ViewBag.Search as string ?? "";
+}
+
+<div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+        <div>
+            <h1 class="fw-bold text-dark mb-1">Espace SuperAdmin</h1>
+            <p class="text-muted mb-0">Gestion globale des comptes utilisateurs de la plateforme</p>
+        </div>
+        <a asp-action="CreateUser" class="btn btn-premium">
+            <i class="bi bi-person-plus-fill me-2"></i>Nouveau Utilisateur
+        </a>
+    </div>
+
+    <!-- SEARCH & FILTER -->
+    <div class="card-premium p-3 mb-4">
+        <form asp-action="Users" method="get" class="row g-2 align-items-center">
+            <div class="col-md-9 col-lg-10">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="search" value="@search" class="form-control form-control-premium border-start-0" placeholder="Rechercher par nom, téléphone ou email..." />
+                </div>
+            </div>
+            <div class="col-md-3 col-lg-2">
+                <button type="submit" class="btn btn-secondary-premium w-100 py-2">Rechercher</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- USERS TABLE -->
+    <div class="card-premium p-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>#ID</th>
+                        <th>Nom Complet</th>
+                        <th>Téléphone</th>
+                        <th>Email</th>
+                        <th>Rôle</th>
+                        <th>Inscription</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                <i class="bi bi-people fs-2 d-block mb-2"></i>
+                                Aucun utilisateur trouvé.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold font-monospace">#@user.Id</td>
+                                <td>
+                                    <div class="fw-bold text-dark">@user.NomComplet</div>
+                                </td>
+                                <td>
+                                    <span class="font-monospace text-dark"><i class="bi bi-telephone text-muted me-1"></i>@user.Telephone</span>
+                                </td>
+                                <td>
+                                    <span class="text-muted">@(string.IsNullOrWhiteSpace(user.Email) ? "-" : user.Email)</span>
+                                </td>
+                                <td>
+                                    @if (user.Role == "SuperAdmin")
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger font-monospace px-2.5 py-1.5 rounded-pill">
+                                            <i class="bi bi-shield-lock-fill me-1"></i>SuperAdmin
+                                        </span>
+                                    }
+                                    else if (user.Role == "Admin")
+                                    {
+                                        <span class="badge bg-primary-subtle text-primary font-monospace px-2.5 py-1.5 rounded-pill">
+                                            <i class="bi bi-shield-fill me-1"></i>Admin
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary font-monospace px-2.5 py-1.5 rounded-pill">
+                                            <i class="bi bi-person-fill me-1"></i>Membre
+                                        </span>
+                                    }
+                                </td>
+                                <td class="small text-muted">@user.DateInscription.ToString("dd/MM/yyyy")</td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
+                                        <a asp-action="EditUser" asp-route-id="@user.Id" class="btn btn-sm btn-outline-primary rounded-3" title="Modifier">
+                                            <i class="bi bi-pencil-square me-1"></i>Éditer
+                                        </a>
+                                        <form asp-action="DeleteUser" asp-route-id="@user.Id" method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-3" title="Supprimer">
+                                                <i class="bi bi-trash-fill"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
