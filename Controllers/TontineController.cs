@@ -365,5 +365,33 @@ namespace TontineManager.Controllers
             TempData["Success"] = "Les tirages ont été effectués et la tontine est maintenant active !";
             return RedirectToAction(nameof(Details), new { id });
         }
+
+        // POST: Delete Tontine (Creator / SuperAdmin)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            int currentUserId = GetCurrentUserId();
+
+            var tontine = await _context.Tontines.FindAsync(id);
+            if (tontine == null)
+            {
+                TempData["Error"] = "Tontine introuvable.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            bool isAdmin = tontine.CreeParUserId == currentUserId || User.IsInRole("SuperAdmin");
+            if (!isAdmin)
+            {
+                TempData["Error"] = "Vous n'avez pas l'autorisation de supprimer cette tontine.";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            _context.Tontines.Remove(tontine);
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = $"La tontine '{tontine.Nom}' a été supprimée avec succès.";
+            return RedirectToAction(nameof(Index));
+        }
     }
 }
